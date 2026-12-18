@@ -1,0 +1,270 @@
+{
+  "info": {
+    "name": "CampusFlow CI Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "sid",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Health UP',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json().status).to.eql('UP')});",
+              "pm.test('Environment matches',()=>pm.expect(pm.response.json().environment).to.eql(pm.environment.get('expectedEnvironment')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Overview",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/overview"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Overview returns metrics',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json()).to.have.property('totalStudents')});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get Students",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Students array',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json()).to.be.an('array')});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create Student",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/students",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"usn\": \"4VV24CS099\", \"name\": \"CI Test Student\", \"department\": \"CSE\", \"semester\": 4}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Created',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('sid',pm.response.json().student.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update Student",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/students/{{sid}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"phone\": \"9000000099\", \"semester\": 5}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Updated',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Attendance",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/attendance",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"studentId\": 1, \"date\": \"2026-12-18\", \"subject\": \"CI Test\", \"status\": \"Present\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Attendance saved',()=>pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Marks",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/marks",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"studentId\": 1, \"subject\": \"CI Test\", \"exam\": \"Pipeline Test\", \"marks\": 88, \"maxMarks\": 100}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Marks saved',()=>pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fees",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/fees",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"studentId\": 1, \"total\": 85000, \"paid\": 70000, \"dueDate\": \"2026-12-31\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Fee saved',()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timetable",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/timetable"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Timetable array',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json()).to.be.an('array')});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reports"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Reports return departments',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json()).to.have.property('departmentCounts')});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete Test Student",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/students/{{sid}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Deleted',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json().message).to.include('deleted')});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
